@@ -36,25 +36,10 @@ def is_cloud_env() -> bool:
     )
 
 def launch_browser(p):
-    is_cloud = is_cloud_env()
-    headless_mode = True if is_cloud else False
-    args = [
-        "--disable-blink-features=AutomationControlled",
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
-        "--window-size=1440,900",
-    ]
-    if is_cloud:
-        return p.chromium.launch(headless=True, args=args)
-    for channel in ("msedge", "chrome", None):
-        try:
-            if channel:
-                return p.chromium.launch(channel=channel, headless=headless_mode, args=args)
-            return p.chromium.launch(headless=headless_mode, args=args)
-        except Exception:
-            continue
-    raise RuntimeError("실행 가능한 브라우저(Edge/Chrome/Chromium)를 찾을 수 없습니다.")
+    return p.chromium.launch(
+        headless=True,
+        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
+    )
 
 def download_tradlinx_schedule(user_id: str, password: str, dest_dir: Path, backup_dir: Path) -> Path:
     dest_dir.mkdir(parents=True, exist_ok=True)
