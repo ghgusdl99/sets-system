@@ -45,8 +45,9 @@ def launch_browser(p):
         "--disable-gpu",
         "--window-size=1440,900",
     ]
-    channels = (None,) if is_cloud else ("msedge", "chrome", None)
-    for channel in channels:
+    if is_cloud:
+        return p.chromium.launch(headless=True, args=args)
+    for channel in ("msedge", "chrome", None):
         try:
             if channel:
                 return p.chromium.launch(channel=channel, headless=headless_mode, args=args)
