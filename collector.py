@@ -38,7 +38,7 @@ def is_cloud_env() -> bool:
 def launch_browser(p):
     return p.chromium.launch(
         headless=True,
-        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
+        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-extensions", "--js-flags=--max-old-space-size=256"]
     )
 
 def download_tradlinx_schedule(user_id: str, password: str, dest_dir: Path, backup_dir: Path) -> Path:
