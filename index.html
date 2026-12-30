@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SETS - Sea Export Tracking System</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background-color: #F7F7F7;
+    color: #595757;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+  }
+  .top-accent-bar { height: 4px; background: #A72B2A; width: 100%; }
+  .top-header {
+    background: #FFFFFF; border-bottom: 1.5px solid #DCD8D5;
+    padding: 15px 36px; width: 100%; box-shadow: 0 2px 6px rgba(89,87,87,0.03);
+  }
+  .header-table { width: 100%; border-collapse: collapse; }
+  .header-left { width: 35%; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .ci-img { height: 34px; width: auto; vertical-align: middle; display: inline-block; }
+  .header-sep { display: inline-block; width: 1px; height: 18px; background: #D5D0CD; margin: 0 11px; vertical-align: middle; }
+  .dept-name { font-size: 14.5px; font-weight: 600; color: #73635C; vertical-align: middle; }
+  .header-center { width: 30%; text-align: center; vertical-align: middle; }
+  .sets-logo { font-size: 38px; font-weight: 800; color: #222222; letter-spacing: 3.5px; line-height: 1.05; }
+  .sets-sub { font-size: 12.5px; font-weight: 600; color: #73635C; letter-spacing: 0px; margin-top: 3px; }
+  .header-right { width: 35%; text-align: right; vertical-align: middle; white-space: nowrap; }
+  @keyframes streamSweep {
+    0% { left: -60%; }
+    60%, 100% { left: 130%; }
+  }
+  .ai-pill {
+    position: relative; overflow: hidden;
+    display: inline-block; background: #F7F7F7; border: 1px solid #E2DFDD;
+    border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 500; color: #595757; vertical-align: middle;
+  }
+  .ai-pill::after {
+    content: ""; position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, rgba(16,185,129,0) 0%, rgba(16,185,129,0.18) 50%, rgba(16,185,129,0) 100%);
+    transform: skewX(-20deg);
+    animation: streamSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .ai-dot {
+    position: relative; z-index: 1;
+    display: inline-block; width: 8px; height: 8px; background: #10B981;
+    border-radius: 50%; margin-right: 8px; vertical-align: middle; animation: livePulse 2.2s ease-out infinite;
+  }
+  .btn-admin {
+    display: inline-block; background: #FFFFFF; border: 1px solid #73635C; color: #73635C;
+    border-radius: 6px; padding: 6px 13px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 8px; vertical-align: middle;
+  }
+  .btn-admin:hover { background: #73635C; color: #FFFFFF; }
+
+  .main-wrap { max-width: 1560px; margin: 0 auto; padding: 24px 32px 54px; }
+
+  .search-card {
+    background: #FFFFFF; border: 1px solid #E2DFDD; border-radius: 14px;
+    padding: 20px 26px; max-width: 780px; margin: 0 auto 24px auto;
+    box-shadow: 0 3px 12px rgba(89,87,87,0.04);
+  }
+  .search-card-title { font-size: 14.5px; font-weight: 700; color: #222222; margin-bottom: 13px; }
+  .search-card-title svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; stroke: #A72B2A; }
+  .search-tabs { margin-bottom: 14px; }
+  .tab-pill {
+    display: inline-block; padding: 6px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid #DCD8D5; background: #F7F7F7; color: #595757; cursor: pointer; margin-right: 6px;
+  }
+  .tab-pill:hover { border-color: #73635C; color: #222222; }
+  .tab-pill.active { background: #A72B2A; color: #FFFFFF; border-color: #A72B2A; }
+  .search-input-table { width: 100%; border-collapse: collapse; }
+  .input-icon-wrap { position: relative; width: 100%; }
+  .input-icon-wrap svg { position: absolute; left: 13px; top: 12px; width: 16px; height: 16px; stroke: #73635C; pointer-events: none; }
+  .search-input-box {
+    width: 100%; height: 41px; padding: 0 16px 0 38px; border: 1px solid #CFCBC8;
+    border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #222222; background: #F7F7F7; outline: none;
+  }
+  .search-input-box:focus { background: #FFFFFF; border-color: #A72B2A; }
+  .btn-red {
+    height: 41px; padding: 0 22px; background: #A72B2A; color: #FFFFFF; border: none;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-red:hover { background: #8E2221; }
+  .btn-taupe {
+    height: 41px; padding: 0 18px; background: #73635C; color: #FFFFFF; border: none;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-taupe:hover { background: #5E504A; }
+  .btn-charcoal-outline {
+    height: 41px; padding: 0 16px; background: #FFFFFF; color: #595757; border: 1px solid #CFCBC8;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-charcoal-outline:hover { background: #595757; color: #FFFFFF; border-color: #595757; }
+
+  .toolbar-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  .stat-pill {
+    display: inline-block; background: #FFFFFF; border: 1px solid #E2DFDD;
+    border-radius: 8px; padding: 7px 15px; font-size: 13px; font-weight: 600; color: #595757; margin-right: 8px;
+  }
+  .stat-num { font-size: 16px; font-weight: 800; color: #A72B2A; margin-left: 5px; }
+  .filter-pill {
+    display: inline-block; background: #FFFFFF; border: 1px solid #D5D0CD; color: #595757;
+    border-radius: 20px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-left: 5px;
+  }
+  .filter-pill:hover { border-color: #73635C; color: #222222; }
+  .filter-pill.active { background: #A72B2A; color: #FFFFFF; border-color: #A72B2A; }
+  .fob-toggle {
+    display: inline-block; background: #FFFFFF; border: 1.5px solid #73635C; color: #73635C;
+    border-radius: 20px; padding: 6.5px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-left: 8px;
+  }
+  .fob-toggle:hover { background: #F7F7F7; }
+  .fob-toggle.active { background: #595757; border-color: #595757; color: #FFFFFF; }
+  .sort-box {
+    height: 35px; padding: 0 14px; border: 1px solid #73635C; border-radius: 20px;
+    background: #FFFFFF; font-size: 12.5px; font-weight: 600; color: #595757; margin-left: 8px; cursor: pointer;
+  }
+
+  .vessel-grid { font-size: 0; margin: 0 -8px; }
+  .vessel-col { display: inline-block; width: 33.333%; padding: 0 8px 18px 8px; vertical-align: top; font-size: 14px; }
+  @media (max-width: 1200px) { .vessel-col { width: 50%; } }
+  @media (max-width: 800px) { .vessel-col { width: 100%; } }
+
+  .vessel-card {
+    background: #FFFFFF; border: 1px solid #E2DFDD; border-top: 3.5px solid #73635C;
+    border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(89,87,87,0.03);
+  }
+  .vessel-card.urgent { border-top: 3.5px solid #A72B2A; }
+  .vessel-card.changed { border-top: 3.5px solid #595757; }
+  .vessel-card.departed { border-top: 3.5px solid #BDB8B5; background: #FAFAFA; opacity: 0.85; }
+
+  .vcard-top { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .ship-icon-box {
+    display: inline-block; width: 38px; height: 38px; background: #F7F7F7; border: 1px solid #E2DFDD;
+    border-radius: 9px; text-align: center; line-height: 36px; vertical-align: middle; margin-right: 10px;
+  }
+  .ship-icon-box svg { width: 24px; height: 24px; vertical-align: middle; }
+  .v-info-inline { display: inline-block; vertical-align: middle; }
+  .v-title { font-size: 15.5px; font-weight: 800; color: #222222; }
+  .star-btn {
+    background: none; border: none; font-size: 17px; color: #CFCBC8; cursor: pointer;
+    vertical-align: middle; margin-left: 4px; padding: 0 2px;
+  }
+  .star-btn.fav { color: #A72B2A; }
+  .v-port { font-size: 12px; font-weight: 500; color: #73635C; margin-top: 2px; }
+  .dday-badge {
+    display: inline-block; background: #A72B2A; color: #FFFFFF;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 5px; margin-top: 3px;
+  }
+  .dday-badge.normal { background: #F7F7F7; color: #595757; border: 1px solid #DCD8D5; }
+  .dday-badge.done { background: #595757; color: #FFFFFF; border: none; }
+  .change-tag {
+    display: inline-block; background: #73635C; color: #FFFFFF;
+    font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin-bottom: 2px;
+  }
+
+  .timeline-table { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 0 -6px 14px -6px; }
+  .tl-cell {
+    width: 33.333%; background: #F7F7F7; border: 1px solid #E8E5E3;
+    border-radius: 8px; padding: 8px 6px; text-align: center;
+  }
+  .tl-cell.cutoff { background: #FDF4F4; border-color: #E8C5C5; }
+  .tl-cell.done-cell { background: #EFECEB; border-color: #DCD8D5; }
+  .tl-label { font-size: 11px; font-weight: 600; color: #73635C; margin-bottom: 3px; }
+  .tl-cell.cutoff .tl-label { color: #A72B2A; }
+  .tl-val { font-size: 13px; font-weight: 700; color: #222222; }
+  .tl-cell.cutoff .tl-val { color: #A72B2A; }
+
+  .ship-sec-title {
+    font-size: 12px; font-weight: 600; color: #595757;
+    margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid #EFECEB;
+  }
+  .ship-sec-title strong { color: #A72B2A; font-weight: 800; }
+
+  .mini-grid { font-size: 0; margin: 0 -3px; }
+  .mini-col { display: inline-block; width: 20%; padding: 0 3px 6px 3px; vertical-align: top; }
+  .mini-card {
+    background: #F7F7F7; border: 1px solid #E2DFDD; border-radius: 6px;
+    padding: 7px 4px; text-align: center; cursor: pointer;
+  }
+  .mini-card:hover { background: #FFFFFF; border-color: #A72B2A; box-shadow: 0 2px 6px rgba(167,43,42,0.12); }
+  .mini-no { font-size: 11.5px; font-weight: 800; color: #A72B2A; margin-bottom: 2px; }
+  .mini-staff { font-size: 10px; font-weight: 500; color: #73635C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+  .mini-cust { font-size: 10px; font-weight: 600; color: #595757; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .empty-box {
+    background: #FFFFFF; border: 1px dashed #CFCBC8; border-radius: 12px;
+    padding: 50px 20px; text-align: center; color: #595757; font-size: 14px;
+  }
+  .footer-notice {
+    margin-top: 24px; padding: 15px 20px; background: #FFFFFF;
+    border: 1px solid #E2DFDD; border-left: 3.5px solid #73635C; border-radius: 8px;
+    font-size: 12px; color: #595757; line-height: 1.65;
+  }
+
+  .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(34,34,34,0.55); z-index: 9999; }
+  .modal-bg.open { display: table; width: 100%; height: 100%; }
+  .modal-center { display: table-cell; vertical-align: middle; text-align: center; padding: 20px; }
+  .modal-card {
+    display: inline-block; background: #FFFFFF; border-top: 4px solid #A72B2A; border-radius: 12px;
+    width: 100%; max-width: 500px; padding: 22px 26px; text-align: left; box-shadow: 0 15px 35px rgba(0,0,0,0.22);
+  }
+  .modal-top { width: 100%; border-collapse: collapse; border-bottom: 1px solid #E2DFDD; padding-bottom: 12px; margin-bottom: 16px; }
+  .modal-title { font-size: 15.5px; font-weight: 800; color: #222222; }
+  .modal-x { background: none; border: none; font-size: 18px; color: #73635C; cursor: pointer; }
+  .detail-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .detail-tbl th { width: 34%; padding: 9px 10px; background: #F7F7F7; color: #73635C; border-bottom: 1px solid #E2DFDD; text-align: left; font-weight: 600; }
+  .detail-tbl td { padding: 9px 10px; color: #222222; font-weight: 600; border-bottom: 1px solid #E2DFDD; }
+  .inc-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;
+    background: #F7F7F7; border: 1px solid #CFCBC8; color: #595757;
+  }
+  .inc-badge.fob { background: #FDF4F4; border-color: #E8C5C5; color: #A72B2A; }
+  .form-ctrl { width: 100%; padding: 9px 12px; border: 1px solid #CFCBC8; border-radius: 8px; font-size: 13.5px; margin-bottom: 12px; background: #F7F7F7; }
+  .status-msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
+  .contact-box {
+    margin-top: 18px; font-size: 12.5px; color: #595757; background: #F7F7F7;
+    border: 1px solid #E2DFDD; border-radius: 8px; padding: 11px 14px;
+  }
+  .contact-box strong { color: #222222; }
+  .contact-mail { color: #A72B2A; font-weight: 600; text-decoration: none; }
+  .contact-mail:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="top-accent-bar"></div>
+  <header class="top-header">
+    <table class="header-table">
+      <tr>
+        <td class="header-left">
+          <img src="data:image/png;base64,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" alt="LX판토스" class="ci-img">
+          <span class="header-sep"></span>
+          <span class="dept-name">KAM부문 해운화학/ES</span>
+        </td>
+        <td class="header-center">
+          <div class="sets-logo">SETS</div>
+          <div class="sets-sub">Sea Export Tracking System</div>
+        </td>
+        <td class="header-right">
+          <span class="ai-pill">
+            <span class="ai-dot"></span><span id="asofText">AI Auto-Updated : 확인 중...</span>
+          </span>
+          <button type="button" class="btn-admin" onclick="openAdminModal()">관리자</button>
+        </td>
+      </tr>
+    </table>
+  </header>
+
+  <main class="main-wrap">
+    <section class="search-card">
+      <div class="search-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>선적·담당자 통합 검색
+      </div>
+      <div class="search-tabs" id="searchTabs">
+        <button type="button" class="tab-pill active" data-field="all" onclick="selectSearchTab('all', this)">전체 통합</button>
+        <button type="button" class="tab-pill" data-field="number" onclick="selectSearchTab('number', this)">선적번호</button>
+        <button type="button" class="tab-pill" data-field="customer" onclick="selectSearchTab('customer', this)">판매처명</button>
+        <button type="button" class="tab-pill" data-field="sales" onclick="selectSearchTab('sales', this)">영업사원</button>
+        <button type="button" class="tab-pill" data-field="booking" onclick="selectSearchTab('booking', this)">BOOKING 담당자</button>
+      </div>
+      <table class="search-input-table">
+        <tr>
+          <td style="padding-right:8px;">
+            <div class="input-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="searchInput" class="search-input-box" placeholder="선적번호, 판매처, 담당자 또는 모선명 입력" onkeyup="if(event.key==='Enter') applyFilters()">
+            </div>
+          </td>
+          <td style="width:1%; padding-right:6px;"><button type="button" class="btn-red" onclick="applyFilters()">검색</button></td>
+          <td style="width:1%; padding-right:6px;"><button type="button" class="btn-taupe" onclick="openBatchModal()">일괄검색</button></td>
+          <td style="width:1%;"><button type="button" class="btn-charcoal-outline" onclick="resetFilters()">초기화</button></td>
+        </tr>
+      </table>
+    </section>
+
+    <table class="toolbar-table">
+      <tr>
+        <td style="text-align:left;">
+          <span class="stat-pill">모선 <span class="stat-num" id="statVessels">0척</span></span>
+          <span class="stat-pill">선적번호 <span class="stat-num" id="statShips">0건</span></span>
+        </td>
+        <td style="text-align:right;">
+          <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">전체 모선</button>
+          <button type="button" class="filter-pill" data-filter="changed" onclick="setFilter('changed', this)">일정 변경</button>
+          <button type="button" class="filter-pill" data-filter="urgent" onclick="setFilter('urgent', this)">마감 임박</button>
+          <button type="button" class="filter-pill" data-filter="month" onclick="setFilter('month', this)">월말 리스크</button>
+          <button class="filter-pill" data-filter="rollover" onclick="setFilter('rollover', this)">이월 현황</button>
+          <button type="button" class="filter-pill" data-filter="fav" onclick="setFilter('fav', this)">관심 모선</button>
+          <button type="button" class="fob-toggle" id="fobExcludeBtn" onclick="toggleExcludeFob(this)">FOB 제외</button>
+          <select id="sortSelect" class="sort-box" onchange="applyFilters()">
+            <option value="departure">출항 임박 순 ▼</option>
+            <option value="cutoff">반입마감 빠른 순 ▼</option>
+            <option value="vessel">모선명 순 ▼</option>
+          </select>
+        </td>
+      </tr>
+    </table>
+
+    <section id="vesselGrid" class="vessel-grid">
+      <div class="empty-box">데이터를 불러오는 중입니다...</div>
+    </section>
+
+    <footer class="footer-notice">
+      <strong style="color:#222222;">[안내 및 유의사항]</strong><br>
+      • 본 시스템(SETS)의 터미널 반입마감(Cut-off), 입항예정(ETA/ATB), 출항예정(ETD/ATD) 일정은 트래드링스 터미널 스케줄을 기준으로 AI가 매시간 자동 동기화합니다.<br>
+      • 터미널 사정 및 기상 상황에 따라 실제 반입마감 및 출항 시각은 수시로 변동될 수 있으므로 최종 반입 전 터미널/선사 공지를 재확인하시기 바랍니다.
+    </footer>
+  </main>
+
+  <div id="detailModal" class="modal-bg" onclick="if(event.target.className==='modal-center') closeModal('detailModal')">
+    <div class="modal-center">
+      <div class="modal-card">
+        <table class="modal-top">
+          <tr>
+            <td class="modal-title" id="detailModalTitle">선적 상세 정보</td>
+            <td style="text-align:right;"><button type="button" class="modal-x" onclick="closeModal('detailModal')">✕</button></td>
+          </tr>
+        </table>
+        <div id="detailModalBody"></div>
+        <div style="margin-top:16px;"><button type="button" class="btn-red" style="width:100%;" id="copyShipBtn">선적번호 복사</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="batchModal" class="modal-bg" onclick="if(event.target.className==='modal-center') closeModal('batchModal')">
+    <div class="modal-center">
+      <div class="modal-card">
+        <table class="modal-top">
+          <tr>
+            <td class="modal-title">선적번호 일괄검색</td>
+            <td style="text-align:right;"><button type="button" class="modal-x" onclick="closeModal('batchModal')">✕</button></td>
+          </tr>
+        </table>
+        <p style="font-size:12.5px; color:#595757; margin-bottom:10px;">엑셀에서 복사한 선적번호 여러 건을 붙여넣으세요.</p>
+        <textarea id="batchTextarea" class="form-ctrl" rows="6" placeholder="예:&#10;21875911&#10;21885497"></textarea>
+        <button type="button" class="btn-red" style="width:100%;" onclick="applyBatchSearch()">일괄 조회 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal-bg" onclick="if(event.target.className==='modal-center') closeModal('adminModal')">
+    <div class="modal-center">
+      <div class="modal-card">
+        <table class="modal-top">
+          <tr>
+            <td class="modal-title">SETS 관리자 설정</td>
+            <td style="text-align:right;"><button type="button" class="modal-x" onclick="closeModal('adminModal')">✕</button></td>
+          </tr>
+        </table>
+        <div id="adminAuthStep">
+          <p style="font-size:13px; color:#595757; margin-bottom:10px;">관리자 비밀번호를 입력하세요.</p>
+          <input type="password" id="adminPwInput" class="form-ctrl" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') unlockAdmin()">
+          <button type="button" class="btn-taupe" style="width:100%;" onclick="unlockAdmin()">확인</button>
+          <div id="adminAuthMsg" class="status-msg" style="color:#A72B2A;"></div>
+        </div>
+        <div id="adminPanelStep" style="display:none;">
+          <div style="margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid #E2DFDD;">
+            <div style="font-size:14px; font-weight:700; color:#222222; margin-bottom:6px;">1. TEMP 엑셀 파일 업데이트</div>
+            <input type="file" id="tempFileInput" accept=".xls,.xlsx,.csv" class="form-ctrl" style="padding:7px;">
+            <button type="button" class="btn-red" style="width:100%;" onclick="uploadTempFile()">TEMP 파일 업로드 및 반영</button>
+            <div id="tempUploadMsg" class="status-msg"></div>
+          </div>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#222222; margin-bottom:6px;">2. 트래드링스 모선 스케줄 수동 동기화</div>
+            <button type="button" class="btn-taupe" style="width:100%;" id="syncBtn" onclick="triggerTradlinxSync()">지금 트래드링스 로그인 및 최신화 실행</button>
+            <div id="syncMsg" class="status-msg"></div>
+          </div>
+        </div>
+        <div class="contact-box">
+          <strong>시스템 문의 :</strong> 강호현 책임 (<a href="mailto:hohyun.kang@lxpantos.com" class="contact-mail">hohyun.kang@lxpantos.com</a>)
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var allVessels = [];
+  var filteredVessels = [];
+  var currentSearchField = 'all';
+  var currentFilter = 'all';
+  var excludeFob = false;
+  var batchNumbers = [];
+  var adminPin = '';
+  var favIds = [];
+  var referenceTime = null;
+
+  try { favIds = JSON.parse(localStorage.getItem('sets_fav_vessels') || '[]'); } catch (e) { favIds = []; }
+  function saveFavs() { try { localStorage.setItem('sets_fav_vessels', JSON.stringify(favIds)); } catch (e) {} }
+  function isFav(id) { return favIds.indexOf(id) !== -1; }
+  function toggleFav(id, ev) {
+    if (ev) ev.stopPropagation();
+    var idx = favIds.indexOf(id);
+    if (idx === -1) favIds.push(id); else favIds.splice(idx, 1);
+    saveFavs();
+    applyFilters();
+  }
+
+  function openModal(id) { document.getElementById(id).className = 'modal-bg open'; }
+  function closeModal(id) { document.getElementById(id).className = 'modal-bg'; }
+
+  function selectSearchTab(field, btnEl) {
+    currentSearchField = field;
+    var tabs = document.querySelectorAll('#searchTabs .tab-pill');
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab-pill';
+    if (btnEl) btnEl.className = 'tab-pill active';
+    var ph = {
+      all: '선적번호, 판매처, 담당자 또는 모선명 입력',
+      number: '선적번호 입력 (예: 21875911)',
+      customer: '판매처명 입력',
+      sales: '영업사원명 입력',
+      booking: 'BOOKING 담당자명 입력'
+    };
+    document.getElementById('searchInput').placeholder = ph[field] || '검색어 입력';
+  }
+
+  function toggleExcludeFob(btnEl) {
+    excludeFob = !excludeFob;
+    btnEl.className = excludeFob ? 'fob-toggle active' : 'fob-toggle';
+    btnEl.innerText = excludeFob ? 'FOB 제외 중 ✓' : 'FOB 제외';
+    applyFilters();
+  }
+
+  function parseDateStr(s) {
+    if (!s) return null;
+    var clean = String(s).replace(/\//g, '-').trim();
+    var parts = clean.split(/[- :]/);
+    if (parts.length < 3) return null;
+    var dt = new Date(
+      parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10),
+      parts.length > 3 ? parseInt(parts[3], 10) : 0, parts.length > 4 ? parseInt(parts[4], 10) : 0, 0
+    );
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function formatShortDate(s) {
+    if (!s) return '미정';
+    var clean = String(s).replace(/\//g, '-').trim();
+    if (clean.length >= 16) return clean.substring(5, 7) + '/' + clean.substring(8, 10) + ' ' + clean.substring(11, 16);
+    return clean;
+  }
+
+  function getVesselFlags(v) {
+    var now = referenceTime || new Date();
+    var cutDt = parseDateStr(v.cutoff);
+    var arrDt = parseDateStr(v.arrival);
+    var depDt = parseDateStr(v.departure);
+    var isUrgent = false;
+    var isBerthed = false;
+    var isDeparted = false;
+    var dDayText = '';
+
+    if (arrDt && arrDt.getTime() <= now.getTime()) isBerthed = true;
+
+    if (depDt) {
+      if (depDt.getTime() <= now.getTime()) {
+        isDeparted = true;
+        isBerthed = true;
+        dDayText = '출항완료';
+      } else {
+        var todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        var depZero = new Date(depDt.getFullYear(), depDt.getMonth(), depDt.getDate()).getTime();
+        var diffDays = Math.round((depZero - todayZero) / 86400000);
+        if (diffDays <= 0) dDayText = 'D-Day';
+        else dDayText = 'D-' + diffDays;
+      }
+    }
+
+    if (!isDeparted && cutDt) {
+      var diffHrs = (cutDt.getTime() - now.getTime()) / 3600000;
+      if (diffHrs >= -6 && diffHrs <= 36) isUrgent = true;
+    }
+
+    var isChanged = !!(v.change && v.change.delta_days && Math.abs(v.change.delta_days) > 0);
+    var isMonthRisk = false;
+    if (depDt) {
+      var lastDay = new Date(depDt.getFullYear(), depDt.getMonth() + 1, 0).getDate();
+      if (depDt.getDate() >= lastDay - 2) isMonthRisk = true;
+    }
+    return { isUrgent: isUrgent, isBerthed: isBerthed, isDeparted: isDeparted, dDayText: dDayText, isChanged: isChanged, isMonthRisk: isMonthRisk };
+  }
+
+  function loadData() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/data?_=' + new Date().getTime(), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            var res = JSON.parse(xhr.responseText);
+            document.getElementById('asofText').innerText = res.asof ? ('AI Auto-Updated : ' + res.asof) : 'AI Auto-Updated : 대기 중';
+            referenceTime = parseDateStr(res.asof) || new Date();
+            if (res.empty || res.needs_setup) {
+              allVessels = [];
+              document.getElementById('vesselGrid').innerHTML =
+                '<div class="empty-box"><h3 style="margin-bottom:8px; color:#222222;">초기 데이터 설정이 필요합니다</h3><p>' +
+                '우측 상단 [관리자] 버튼을 눌러 TEMP 파일을 업로드해 주세요.</p></div>';
+              return;
+            }
+            allVessels = res.vessels || [];
+            applyFilters();
+          } catch (e) {
+            document.getElementById('vesselGrid').innerHTML = '<div class="empty-box">데이터 파싱 오류: ' + e.message + '</div>';
+          }
+        } else {
+          document.getElementById('vesselGrid').innerHTML = '<div class="empty-box">서버 연결 오류 (HTTP ' + xhr.status + ')</div>';
+        }
+      }
+    };
+    xhr.send();
+  }
+
+  function setFilter(filterKey, btnEl) {
+    currentFilter = filterKey;
+    var pills = document.querySelectorAll('.filter-pill');
+    for (var i = 0; i < pills.length; i++) pills[i].className = 'filter-pill';
+    if (btnEl) btnEl.className = 'filter-pill active';
+    applyFilters();
+  }
+
+  function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    batchNumbers = [];
+    excludeFob = false;
+    var fobBtn = document.getElementById('fobExcludeBtn');
+    fobBtn.className = 'fob-toggle';
+    fobBtn.innerText = 'FOB 제외';
+    selectSearchTab('all', document.querySelector('#searchTabs .tab-pill[data-field="all"]'));
+    setFilter('all', document.querySelector('.filter-pill[data-filter="all"]'));
+  }
+
+  function applyFilters() {
+    var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    var sortBy = document.getElementById('sortSelect').value;
+
+    var result = [];
+    for (var i = 0; i < allVessels.length; i++) {
+      var v = allVessels[i];
+      var flags = getVesselFlags(v);
+      if (currentFilter === 'changed' && !flags.isChanged) continue;
+      if (currentFilter === 'urgent' && !flags.isUrgent) continue;
+      if (currentFilter === 'month' && !flags.isMonthRisk) continue;
+      if (currentFilter === 'rollover' && !v.is_rollover) continue;
+      if (currentFilter === 'fav' && !isFav(v.id)) continue;
+
+      var matchedShips = [];
+      var ships = v.shipments || [];
+      for (var j = 0; j < ships.length; j++) {
+        var s = ships[j];
+        if (excludeFob && String(s.inc || '').toUpperCase().indexOf('FOB') !== -1) continue;
+        if (batchNumbers.length > 0 && batchNumbers.indexOf(String(s.number).trim()) === -1) continue;
+        if (q) {
+          var hit = false;
+          if (currentSearchField === 'all') {
+            var blob = [v.vessel, v.port, v.terminal, s.number, s.customer, s.sales, s.booking, s.voyage, s.inc].join(' ').toLowerCase();
+            hit = blob.indexOf(q) !== -1;
+          } else {
+            hit = String(s[currentSearchField] || '').toLowerCase().indexOf(q) !== -1;
+          }
+          if (!hit) continue;
+        }
+        matchedShips.push(s);
+      }
+      if (matchedShips.length > 0) {
+        var copyV = {};
+        for (var k in v) copyV[k] = v[k];
+        copyV.shipments = matchedShips;
+        copyV._flags = flags;
+        result.push(copyV);
+      }
+    }
+
+    result.sort(function(a, b) {
+      var depA = a._flags ? a._flags.isDeparted : false;
+      var depB = b._flags ? b._flags.isDeparted : false;
+      if (depA !== depB) return depA ? 1 : -1;
+
+      if (sortBy === 'vessel') return String(a.vessel || '').localeCompare(String(b.vessel || ''));
+      var key = sortBy === 'cutoff' ? 'cutoff' : 'departure';
+      var da = parseDateStr(a[key]), db = parseDateStr(b[key]);
+      if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
+      return da.getTime() - db.getTime();
+    });
+
+    filteredVessels = result;
+    renderVessels();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var containerShipSvg = '<svg viewBox="0 0 32 32" fill="none">' +
+    '<rect x="7" y="11" width="5" height="4" rx="0.5" fill="#A72B2A"/>' +
+    '<rect x="13" y="11" width="5" height="4" rx="0.5" fill="#73635C"/>' +
+    '<rect x="19" y="11" width="4" height="4" rx="0.5" fill="#A72B2A"/>' +
+    '<rect x="9" y="6.5" width="4.5" height="4" rx="0.5" fill="#73635C"/>' +
+    '<rect x="14.5" y="6.5" width="4.5" height="4" rx="0.5" fill="#595757"/>' +
+    '<path d="M22 6h3v9h-3z" fill="#595757"/>' +
+    '<path d="M23 3.5h1.5v2.5H23z" fill="#A72B2A"/>' +
+    '<path d="M3 16h26l-2.8 6.5c-.4.9-1.3 1.5-2.3 1.5H8.1c-1 0-1.9-.6-2.3-1.5L3 16z" fill="#595757"/>' +
+    '<path d="M2 26.5c2.2 1.3 4.3 1.3 6.5 0 2.2-1.3 4.3-1.3 6.5 0 2.2 1.3 4.3 1.3 6.5 0 2.2-1.3 4.3-1.3 6.5 0" stroke="#73635C" stroke-width="1.8" stroke-linecap="round"/>' +
+    '</svg>';
+
+  function renderVessels() {
+    var gridEl = document.getElementById('vesselGrid');
+    var totalShips = 0;
+    for (var i = 0; i < filteredVessels.length; i++) totalShips += (filteredVessels[i].shipments || []).length;
+    document.getElementById('statVessels').innerText = filteredVessels.length + '척';
+    document.getElementById('statShips').innerText = totalShips.toLocaleString() + '건';
+
+    if (filteredVessels.length === 0) {
+      gridEl.innerHTML = '<div class="empty-box">조건에 일치하는 모선 및 선적 스케줄이 없습니다.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < filteredVessels.length; i++) {
+      var v = filteredVessels[i];
+      var flags = v._flags || getVesselFlags(v);
+      var fav = isFav(v.id);
+      var cardCls = 'vessel-card' + (flags.isDeparted ? ' departed' : (flags.isUrgent ? ' urgent' : (flags.isChanged ? ' changed' : '')));
+      var ships = v.shipments || [];
+      var repVoy = (ships[0] && ships[0].voyage) ? (' / ' + ships[0].voyage) : '';
+
+      var arrLabel = flags.isBerthed ? 'ATB (접안완료)' : '입항 예정';
+      var depLabel = flags.isDeparted ? 'ATD (출항완료)' : '출항 예정';
+
+      var rightTopHtml = '';
+      if (v.is_rollover && v.rollover_label) {
+        rightTopHtml += '<div><span class="change-tag">' + escapeHtml(v.rollover_label) + '</span></div>';
+      }
+      if (flags.isChanged) {
+        var delta = v.change.delta_days;
+        rightTopHtml += '<div><span class="change-tag">' + (delta > 0 ? '+' + delta + '일 지연' : delta + '일 단축') + '</span></div>';
+      }
+      if (flags.dDayText) {
+        var badgeCls = flags.isDeparted ? 'done' : ((flags.dDayText === 'D-Day' || flags.dDayText === 'D-1' || flags.isUrgent) ? '' : 'normal');
+        rightTopHtml += '<div><span class="dday-badge ' + badgeCls + '">' + flags.dDayText + '</span></div>';
+      }
+
+      var miniHtml = '';
+      for (var j = 0; j < ships.length; j++) {
+        var s = ships[j];
+        var staffLine = [s.sales, s.booking].filter(Boolean).join(' · ') || '-';
+        miniHtml +=
+          '<div class="mini-col">' +
+            '<div class="mini-card" onclick="openDetailModal(' + i + ',' + j + ')" title="' + escapeHtml(s.customer + ' [' + (s.inc || '-') + '] (' + staffLine + ')') + '">' +
+              '<div class="mini-no">' + escapeHtml(s.number) + '</div>' +
+              '<div class="mini-staff">' + escapeHtml(staffLine) + '</div>' +
+              '<div class="mini-cust">' + escapeHtml(s.customer || '-') + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      html +=
+        '<div class="vessel-col">' +
+          '<div class="' + cardCls + '">' +
+            '<table class="vcard-top">' +
+              '<tr>' +
+                '<td style="vertical-align:top;">' +
+                  '<span class="ship-icon-box">' + containerShipSvg + '</span>' +
+                  '<div class="v-info-inline">' +
+                    '<div class="v-title">' +
+                      escapeHtml(v.vessel) + escapeHtml(repVoy) +
+                      '<button type="button" class="star-btn ' + (fav ? 'fav' : '') + '" onclick="toggleFav(\'' + escapeHtml(v.id) + '\', event)" title="관심 모선 등록">' + (fav ? '★' : '☆') + '</button>' +
+                    '</div>' +
+                    '<div class="v-port">' + escapeHtml(v.port) + ' · ' + escapeHtml(v.terminal) + '</div>' +
+                  '</div>' +
+                '</td>' +
+                '<td style="text-align:right; vertical-align:top; white-space:nowrap;">' + rightTopHtml + '</td>' +
+              '</tr>' +
+            '</table>' +
+
+            '<table class="timeline-table">' +
+              '<tr>' +
+                '<td class="tl-cell cutoff"><div class="tl-label">반입마감</div><div class="tl-val">' + escapeHtml(formatShortDate(v.cutoff)) + '</div></td>' +
+                '<td class="tl-cell ' + (flags.isBerthed ? 'done-cell' : '') + '"><div class="tl-label">' + arrLabel + '</div><div class="tl-val">' + escapeHtml(formatShortDate(v.arrival)) + '</div></td>' +
+                '<td class="tl-cell ' + (flags.isDeparted ? 'done-cell' : '') + '"><div class="tl-label">' + depLabel + '</div><div class="tl-val">' + escapeHtml(formatShortDate(v.departure)) + '</div></td>' +
+              '</tr>' +
+            '</table>' +
+
+            '<div class="ship-sec-title">선적번호 &nbsp;<strong>' + ships.length + '건</strong></div>' +
+            '<div class="mini-grid">' + miniHtml + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    gridEl.innerHTML = html;
+  }
+
+  function openDetailModal(vIdx, sIdx) {
+    var v = filteredVessels[vIdx];
+    if (!v) return;
+    var s = v.shipments[sIdx];
+    if (!s) return;
+    var flags = v._flags || getVesselFlags(v);
+
+    document.getElementById('detailModalTitle').innerText = '선적 상세 정보 (' + s.number + ')';
+    var changeRow = (v.change && v.change.delta_days)
+      ? '<tr><th>전일 대비 변동</th><td style="color:#A72B2A;">' + v.change.delta_days + '일 (기준: ' + escapeHtml(v.change.baseline_asof || '') + ')</td></tr>' : '';
+
+    var arrTag = flags.isBerthed ? 'ATB' : 'ETA';
+    var depTag = flags.isDeparted ? 'ATD' : 'ETD';
+    var incUpper = String(s.inc || '').toUpperCase();
+    var incBadge = s.inc
+      ? '<span class="inc-badge ' + (incUpper.indexOf('FOB') !== -1 ? 'fob' : '') + '">' + escapeHtml(s.inc) + '</span>'
+      : '-';
+
+    document.getElementById('detailModalBody').innerHTML =
+      '<table class="detail-tbl">' +
+        '<tr><th>선적번호</th><td style="color:#A72B2A; font-size:15px;">' + escapeHtml(s.number) + '</td></tr>' +
+        '<tr><th>판매처명</th><td>' + escapeHtml(s.customer || '-') + '</td></tr>' +
+        '<tr><th>Inc (인코텀즈)</th><td>' + incBadge + '</td></tr>' +
+        '<tr><th>컨테이너 물량</th><td>' + escapeHtml(s.volume || '-') + '</td></tr>' +
+        '<tr><th>영업사원</th><td>' + escapeHtml(s.sales || '-') + '</td></tr>' +
+        '<tr><th>BOOKING 담당자</th><td>' + escapeHtml(s.booking || '-') + '</td></tr>' +
+        '<tr><th>모선명 / 항차</th><td>' + escapeHtml(v.vessel) + ' (' + escapeHtml(s.voyage || '-') + ')</td></tr>' +
+        '<tr><th>선적항 / 터미널</th><td>' + escapeHtml(v.port) + ' / ' + escapeHtml(v.terminal) + '</td></tr>' +
+        '<tr><th>반입마감 (Cut-off)</th><td style="color:#A72B2A;">' + escapeHtml(v.cutoff || '-') + '</td></tr>' +
+        '<tr><th>입항 / 출항 시각</th><td>' + arrTag + ': ' + escapeHtml(v.arrival || '-') + '<br>' + depTag + ': ' + escapeHtml(v.departure || '-') + '</td></tr>' +
+        '<tr><th>매칭 상태</th><td>' + escapeHtml(s.match_status || '-') + '</td></tr>' +
+        changeRow +
+      '</table>';
+
+    var copyBtn = document.getElementById('copyShipBtn');
+    copyBtn.onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText(s.number);
+      copyBtn.innerText = '선적번호 복사 완료!';
+      setTimeout(function() { copyBtn.innerText = '선적번호 복사'; }, 1500);
+    };
+    openModal('detailModal');
+  }
+
+  function openBatchModal() {
+    document.getElementById('batchTextarea').value = batchNumbers.join('\n');
+    openModal('batchModal');
+  }
+
+  function applyBatchSearch() {
+    var tokens = (document.getElementById('batchTextarea').value || '').split(/[\s,;]+/);
+    var cleaned = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i].trim();
+      if (t && cleaned.indexOf(t) === -1) cleaned.push(t);
+    }
+    batchNumbers = cleaned;
+    closeModal('batchModal');
+    applyFilters();
+  }
+
+  function openAdminModal() {
+    document.getElementById('adminAuthMsg').innerText = '';
+    if (adminPin === '1016') {
+      document.getElementById('adminAuthStep').style.display = 'none';
+      document.getElementById('adminPanelStep').style.display = 'block';
+    } else {
+      document.getElementById('adminPwInput').value = '';
+      document.getElementById('adminAuthStep').style.display = 'block';
+      document.getElementById('adminPanelStep').style.display = 'none';
+    }
+    openModal('adminModal');
+  }
+
+  function unlockAdmin() {
+    var pw = document.getElementById('adminPwInput').value;
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/admin/verify', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          adminPin = pw;
+          document.getElementById('adminAuthStep').style.display = 'none';
+          document.getElementById('adminPanelStep').style.display = 'block';
+        } else {
+          document.getElementById('adminAuthMsg').innerText = '비밀번호가 일치하지 않습니다.';
+        }
+      }
+    };
+    xhr.send(JSON.stringify({ pin: pw }));
+  }
+
+  function uploadTempFile() {
+    var input = document.getElementById('tempFileInput');
+    var msgEl = document.getElementById('tempUploadMsg');
+    if (!input.files || input.files.length === 0) {
+      msgEl.style.color = '#A72B2A'; msgEl.innerText = '업로드할 TEMP 파일을 먼저 선택해 주세요.'; return;
+    }
+    var formData = new FormData();
+    formData.append('pin', adminPin);
+    formData.append('file', input.files[0]);
+    msgEl.style.color = '#595757'; msgEl.innerText = 'TEMP 파일 업로드 및 매칭 처리 중...';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/admin/upload-temp', true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        try {
+          var res = JSON.parse(xhr.responseText);
+          if (xhr.status === 200 && res.ok) {
+            msgEl.style.color = '#73635C'; msgEl.innerText = '업로드 및 반영 완료!';
+            loadData(); setTimeout(function() { closeModal('adminModal'); }, 1000);
+          } else {
+            msgEl.style.color = '#A72B2A'; msgEl.innerText = res.error || '업로드 실패';
+          }
+        } catch (e) { msgEl.style.color = '#A72B2A'; msgEl.innerText = '응답 처리 오류'; }
+      }
+    };
+    xhr.send(formData);
+  }
+
+  function triggerTradlinxSync() {
+    var btn = document.getElementById('syncBtn');
+    var msgEl = document.getElementById('syncMsg');
+    btn.disabled = true;
+    msgEl.style.color = '#595757'; msgEl.innerText = '트래드링스 자동 로그인 및 스케줄 다운로드 중...';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/admin/sync-now', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        btn.disabled = false;
+        try {
+          var res = JSON.parse(xhr.responseText);
+          if (xhr.status === 200 && res.ok) {
+            msgEl.style.color = '#73635C'; msgEl.innerText = res.message || '최신 스케줄 업데이트 완료!';
+            loadData(); setTimeout(function() { closeModal('adminModal'); }, 1000);
+          } else {
+            msgEl.style.color = '#A72B2A'; msgEl.innerText = res.error || '동기화 실패';
+          }
+        } catch (e) { msgEl.style.color = '#A72B2A'; msgEl.innerText = '동기화 응답 오류'; }
+      }
+    };
+    xhr.send(JSON.stringify({ pin: adminPin }));
+  }
+
+  window.onload = function() { loadData(); };
+</script>
+</body>
+</html>
